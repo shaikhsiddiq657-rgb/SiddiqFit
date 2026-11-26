@@ -1,0 +1,41 @@
+name: Build Siddiq Fit APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download Gradle
+        run: |
+          wget https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle-8.9-bin.zip
+
+      - name: Extract Android project
+        run: |
+          mkdir project
+          unzip -q SiddiqFit-Android-Project-v3-build-workflow.zip -d project
+
+      - name: Build APK
+        run: |
+          ./gradle-8.9/bin/gradle -p project assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Siddiq-Fit-debug-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
